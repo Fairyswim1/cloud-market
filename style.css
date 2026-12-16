@@ -2,27 +2,28 @@
 
 [hidden]{display:none!important}
 
+
+body.first-orders{background:#faf9f5;color:#18372e}
 body.first-orders #help,body.first-orders header>span,body.first-orders .sound-controls,body.first-orders #tutorial-replay,body.first-orders footer{display:none!important}
-body.first-orders header{padding-top:8px;padding-bottom:8px}
-#first-orders{max-width:680px;margin:0 auto 20px;border-radius:22px;padding:15px;background:linear-gradient(120deg,#f3e9d6dd,#e3ead8dd),url('assets/market.png') center/cover}
-.first-shop-inner{background:#fffbed;border:1px solid #d6cfb2;border-radius:16px;padding:clamp(12px,3vw,26px)}
-#first-order-number{margin:0;font-size:16px}
-#first-shop-title{margin:1px 0 12px;font-size:clamp(32px,7vw,50px)}
-#first-shop-title span{display:inline-block;margin-left:.35em;font-size:.44em}
-.first-order-card{display:flex;align-items:center;gap:12px;background:#ebefdd;border-radius:14px;padding:10px 12px}
-.first-merchant{width:clamp(44px,12vw,83px);height:clamp(64px,14vw,108px);object-fit:contain;flex:none}
-.first-customer{margin:0;color:#406053;font-weight:700;font-size:14px}
-#first-request{font-size:clamp(20px,4.6vw,28px);margin:3px 0}
-.first-record-label{margin:10px 0 4px;font-size:14px;font-weight:700}
-.first-records{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0;margin:0}
-.first-records li{font:clamp(20px,5vw,30px)/1.45 var(--font-game-display);text-align:center;border:1px solid #c3cbaf;border-radius:8px;background:#e6ead8;font-variant-numeric:tabular-nums;display:grid;place-items:center;min-height:40px}
-.first-records li.is-answer{background:#ffdf89;border:2px solid #91611b;color:#583509;box-shadow:0 0 12px #e8bd676e}
-.first-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
-.first-choices button,#first-next,#first-back{min-height:44px;padding:7px;font-size:clamp(15px,3.5vw,19px)}
-.first-result{border-radius:10px;font-weight:700;line-height:1.45}
-.first-result:not(:empty){padding:9px 11px;background:#fff0d5;margin-top:10px}
-.first-result[data-correct="true"]{background:#d6edc7;border:1px solid #9fb98d}
-.first-result:not(:empty)+#first-next,#first-back{margin-top:10px}
-#first-next{padding-inline:18px}
-@media(max-width:580px){body.first-orders main{padding:0 8px}#first-orders{padding:6px}.first-order-card{gap:7px}.first-records{gap:3px}}
-.first-result[data-correct="true"]{display:flex;align-items:center;gap:7px;animation:order-arrived .22s ease-out both}.first-result .sprite{width:36px;height:36px;flex:none}@keyframes order-arrived{from{transform:translateX(-6px);opacity:.7}to{transform:translateX(0);opacity:1}}@media(prefers-reduced-motion:reduce){.first-result[data-correct="true"]{animation:none}}
+body.first-orders header{max-width:560px;padding:14px 16px}
+body.first-orders header>a{font:500 14px/1.4 system-ui,sans-serif;color:#42675c}
+body.first-orders main{padding:0 8px 32px}
+#first-orders{max-width:528px;margin:clamp(28px,10vh,96px) auto 0;font-family:system-ui,sans-serif}
+.first-progress{margin:0 0 12px;color:#486559;font-size:14px;font-weight:650}
+#first-request{margin:0;font:750 clamp(26px,5vw,42px)/1.25 system-ui,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+.first-instruction{margin:12px 0 16px;color:#486559;font-size:15px}
+#first-records{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#first-records button{
+ min-width:0;min-height:56px;padding:0;border-radius:8px;background:#fff;border:1px solid #b7c9c0;
+ color:#18372e;box-shadow:none;font:700 clamp(19px,5vw,28px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#first-records button:not(:disabled):hover{background:#e7f1eb;border-color:#54816f}
+#first-records button:disabled{opacity:1}
+#first-records button.is-answer{background:#28665b;border-color:#28665b;color:#fff}
+#first-result{margin:14px 0 0;color:#284d3e;font-size:16px;line-height:1.5}
+#first-result:empty{display:none}
+#first-result[data-correct="true"]{font-weight:700}
+.first-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.first-actions button{min-height:44px;padding:9px 14px;border-radius:8px;box-shadow:none;font:600 15px/1.35 system-ui,sans-serif}
+#first-advanced,#first-back{background:transparent;color:#42675c;border-color:#c5d2cb}
+@media(min-width:600px){body.first-orders main{padding-inline:16px}#first-records{gap:8px}}

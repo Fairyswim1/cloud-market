@@ -1,21 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구름 시장 · 하늘빛 등불 상점</title><link rel="stylesheet" href="theme/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sound.css"><link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="painted-controls.css"><link rel="stylesheet" href="./vendor/katex/katex.min.css"><link rel="stylesheet" href="./math-display.css"><link rel="stylesheet" href="music.css"></head><body>
 <header><a href="https://math-game-arcade.vercel.app/" aria-label="수학 아틀리에 홈으로" title="게임 모음으로 돌아가기">✦ 수학 아틀리에</a><span>중1 · 대푯값</span><button id="help">게임 방법</button><div class="sound-controls"><button id="sound" aria-pressed="false">소리 켜기</button><button id="sound-test" title="효과음을 켜고 시험 소리를 재생해요">소리 확인</button></div><button id="tutorial-replay" type="button">처음 안내</button></header><main>
-<section id="first-orders" hidden aria-labelledby="first-shop-title">
-<div class="first-shop-inner">
-<p id="first-order-number" class="eyebrow"></p>
-<h1 id="first-shop-title">구름 시장 <span>하늘빛 등불 상점</span></h1>
-<div class="first-order-card">
-<img class="first-merchant" src="assets/merchant.png" alt="">
-<div class="first-order-copy">
-<p id="first-customer" class="first-customer"></p>
-<h2 id="first-request" tabindex="-1"></h2>
-</div>
-</div>
-<p id="first-record-label" class="first-record-label">최근 주문 기록 · 등불 개수</p>
-<ol id="first-records" class="first-records" aria-labelledby="first-record-label"></ol>
-<div id="first-choices" class="first-choices" role="group" aria-label="보낼 등불 개수"></div>
-<div id="first-result" class="first-result" role="status" aria-live="polite"></div>
+<section id="first-orders" hidden aria-labelledby="first-request">
+<p id="first-order-number" class="first-progress"></p>
+<h1 id="first-request" tabindex="-1"></h1>
+<p class="first-instruction">보낼 수를 눌러요.</p>
+<div id="first-records" role="group" aria-label="작은 수부터 나열한 주문 기록"></div>
+<p id="first-result" role="status" aria-live="polite"></p>
+<div class="first-actions">
 <button id="first-next" class="primary" type="button" hidden></button>
+<button id="first-advanced" type="button" hidden>심화 장터 →</button>
 <button id="first-back" type="button" hidden>하던 장터로 돌아가기</button>
 </div>
 </section>
