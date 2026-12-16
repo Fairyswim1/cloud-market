@@ -18,7 +18,7 @@ main{max-width:980px;margin:0 auto;padding:22px 18px 36px}
 .order-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.order-top #order-meta{font-size:12px;color:var(--muted);text-align:right}
 .order h2{font-size:clamp(21px,3.4vw,27px);letter-spacing:-.04em;line-height:1.35;text-wrap:pretty}
 #order-name{font-size:13px;color:var(--muted);margin-top:5px}.records-label{font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 6px}
-.data{display:flex;gap:6px;flex-wrap:wrap}.data span{display:grid;place-items:center;min-width:41px;min-height:41px;padding:4px 9px;border-radius:8px;background:#eef3ee;color:#254b3d;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.data{display:flex;gap:6px;flex-wrap:wrap}.data>span{display:grid;place-items:center;min-width:41px;min-height:41px;padding:4px 9px;border-radius:8px;background:#eef3ee;color:#254b3d;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 #craft{margin-top:19px;padding-top:15px;border-top:1px solid var(--line)}
 .craft-row{display:flex;align-items:center;justify-content:space-between;gap:9px}.craft-row label{font-size:16px;font-weight:690}.craft-row input{width:106px;height:44px;color:var(--ink);background:#fff;border:1px solid #a4b9ae;border-radius:8px;padding:6px 8px;text-align:center;font-size:19px}
 #make{width:100%;margin-top:10px}.check{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:14px}.check input{width:20px;height:20px;accent-color:var(--green)}.check span{color:var(--muted);font-size:12px}
