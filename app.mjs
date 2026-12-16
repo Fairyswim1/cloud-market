@@ -8,18 +8,54 @@ import {levels,purposes} from './levels.mjs';import {act,createState} from './en
 let index=0,l=levels[0],s=createState(l),selected=0,past=[],run='',hints=0,undos=0,uid=0;
 function save(){try{gameStorage.setItem(key,JSON.stringify(data));}catch{$('#feedback').textContent='기기에 진행을 저장하지 못했어요. 저장 공간을 확인해 주세요.';}}
 function sprite(kind){const boxes={lamp:[0,0,627,627],cart:[627,0,627,627],wind:[0,627,627,627],badge:[627,627,627,627]},[x,y,w,h]=boxes[kind],id='crop'+(++uid);return `<svg class="sprite" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs><image clip-path="url(#${id})" href="assets/atlas.png" width="1254" height="1254"/></svg>`;}
-function modal(html){$('#dialog-content').innerHTML=html;$('#dialog').showModal();}function load(i){index=i;l=levels[i];s=createState(l);selected=0;past=[];hints=0;undos=0;run=crypto.randomUUID();data.last=i;save();$('#hero').hidden=true;$('#game').hidden=false;$('#dialog').close();$('#quantity').value='';$('#method').value='';$('#packed').checked=false;$('#feedback').textContent='주문 목적과 자료를 읽고 상자를 만들어보세요.';render();$('#game').scrollIntoView({block:'start'});if(i===0)$('#method').focus();}
-function render(){const windy=l.wind.length>0;$('#weather').hidden=!windy;$('#packed').closest('label').hidden=!windy;if(!windy)$('#packed').checked=false;$('#safe').hidden=!windy;$('#wait').hidden=!windy;
- $('#stages').innerHTML=levels.map((v,i)=>`<button data-stage="${i}" aria-label="장터 ${v.id}: ${v.title}" ${i===index?'aria-current="step"':''}>${v.id}<small>${'★'.repeat(data.stars[v.id]||0)||'·'}</small></button>`).join('');$('#stages').querySelectorAll('button').forEach(b=>b.onclick=()=>load(Number(b.dataset.stage)));
- $('.objective').textContent=windy?'목표: 모든 주문을 제때 배송하기. 이번 장터는 도착 차례의 돌풍도 살펴보세요.':'목표: 자료에 맞는 상자를 만들어 모든 주문을 제때 배송하기. 제작과 배송은 각각 한 차례예요.';$('#chapter').textContent=`${l.id}번째 장터 / ${levels.length}`;$('#title').textContent=l.title;$('#stars').textContent=Object.values(data.stars).reduce((a,b)=>a+b,0)+' / '+(levels.length*3)+' ★';$('#coins').textContent=`제작비 ${s.coins}동전`;$('#tick').textContent=`진행 ${s.tick} / ${l.close}차례`;$('#done').textContent=`주문 완료 ${s.done.length} / ${l.orders.length}`;
- $('#weather').innerHTML=Array.from({length:l.close},(_,i)=>`<span class="weather-cell ${l.wind.includes(i+1)?'wind':''} ${i+1<=s.tick?'past':''} ${i+1===s.tick+1?'current':''}">${i+1}차례 ${l.wind.includes(i+1)?sprite('wind')+'돌풍':'맑음'}</span>`).join('');
- $('#orders').innerHTML=l.orders.map((o,i)=>`<button data-order="${i}" aria-pressed="${i===selected}">${s.done.includes(i)?'✓ ':''}${o.name}<small>${o.deadline}차례까지 · 보상 ${o.reward}</small></button>`).join('');$('#orders').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.order);$('#quantity').value='';$('#method').value='';render();});
- const o=l.orders[selected];$('#order-meta').textContent=`${o.deadline}차례까지 도착 · 완료 보상 ${o.reward}동전`;$('#order-name').textContent=o.name;$('#purpose').textContent=purposes[o.rule];$('#data').innerHTML=o.data.map(n=>`<span>${n}</span>`).join('');$('#cargo-count').textContent=l.id<7?`상자 ${s.cargo.length}개`:`${s.cargo.length} / 2`;$('#cart-art').innerHTML=sprite('cart');$('#cargo').innerHTML=s.cargo.length?s.cargo.map(b=>`<div class="cargo-item">${sprite('lamp')}<div><strong>${b.quantity}개 묶음</strong><small>${l.orders[b.order].name} · ${b.packed?'튼튼한 포장':'기본 포장'}</small></div></div>`).join(''):'<p>수레가 비어 있어요.</p>';
- $('#make').disabled=s.status!=='playing'||s.done.includes(selected)||s.cargo.some(b=>b.order===selected)||s.cargo.length>=2;$('#fast').disabled=$('#safe').disabled=s.status!=='playing'||!s.cargo.length;$('#wait').disabled=s.status!=='playing';$('#undo').disabled=!past.length;$('#tip').textContent=l.tip;$('#tutorial').textContent=l.id===1?s.tick===0?'첫 행동: 중앙값을 선택하고 3을 입력한 뒤 상자를 만드세요.':'수레에 3개 묶음이 있어요. 빠른 길로 보내면 첫 거래가 끝나요.':!windy?'주문 목적에 맞는 대푯값을 고르고, 상자를 만들어 배송하세요.':
-'돌풍은 출발이 아닌 도착 차례에 확인해요. 포장·제작·배송에 드는 비용과 차례를 함께 계획하세요.';cost();
+function modal(html){$('#dialog-content').innerHTML=html;$('#dialog').showModal();}function load(i){index=i;l=levels[i];s=createState(l);selected=0;past=[];hints=0;undos=0;run=crypto.randomUUID();data.last=i;save();$('#hero').hidden=true;$('#game').hidden=false;$('#dialog').close();$('#quantity').value='';$('#method').value='';$('#packed').checked=false;$('#feedback').textContent='';render();$('#stage-picker').open=false;$('.head-menu').open=false;window.scrollTo(0,0);if(!tourContext.practice)$('#title').focus({preventScroll:true});}
+const orderCopy={
+ median:'작은 수부터 놓으면 가운데 오는 수량만큼 보내 주세요.',
+ mode:'가장 자주 나온 수량만큼 보내 주세요.',
+ mean:'지난 주문을 똑같이 나눈다면 한 상자에 몇 개씩 들어갈까요? 그만큼 보내 주세요.'
+};
+function render(){
+ const windy=l.wind.length>0,playing=s.status==='playing';
+ const boxed=s.cargo.some(b=>b.order===selected),done=s.done.includes(selected),full=s.cargo.length>=2;
+ $('#packed').closest('label').hidden=!windy;if(!windy)$('#packed').checked=false;
+ $('#stages').innerHTML=levels.map((v,i)=>`<button data-stage="${i}" aria-label="장터 ${v.id}: ${v.title}" ${i===index?'aria-current="step"':''}>${v.id}<small>${'★'.repeat(data.stars[v.id]||0)||'·'}</small></button>`).join('');
+ $('#stages').querySelectorAll('button').forEach(b=>b.onclick=()=>load(Number(b.dataset.stage)));
+ $('#chapter').textContent=`장터 ${l.id} / ${levels.length}`;$('#title').textContent=l.title;
+ $('#stars').textContent=Object.values(data.stars).reduce((a,b)=>a+b,0)+' / '+(levels.length*3)+' ★';
+ $('#coins').textContent=s.coins+'동전';$('#tick').textContent=`장터 마감까지 ${Math.max(0,l.close-s.tick)}차례`;$('#done').textContent=`배송 ${s.done.length} / ${l.orders.length}`;
+ $('#orders').hidden=l.orders.length<2;
+ $('#orders').innerHTML=l.orders.map((o,i)=>`<button data-order="${i}" aria-pressed="${i===selected}">${s.done.includes(i)?'✓ ':s.cargo.some(b=>b.order===i)?'▣ ':''}${o.name}<small>${o.deadline}차례까지</small></button>`).join('');
+ $('#orders').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.order);$('#quantity').value='';$('#method').value='';render();});
+ const o=l.orders[selected];
+ $('#order-meta').textContent=`${o.deadline}차례까지 · 보상 ${o.reward}동전`;
+ $('#order-name').textContent=o.name;
+ $('#purpose').textContent=orderCopy[o.rule];
+ $('#data').innerHTML=o.data.map(n=>`<span>${n}</span>`).join('');
+ $('#craft').hidden=boxed||done||full||!playing;
+ $('#order-state').hidden=!playing||!$('#craft').hidden;
+ $('#order-state').textContent=done?'배송을 마친 주문이에요.':boxed?'상자를 담았어요. 이제 배송하거나 다른 주문을 담아요.':'수레가 가득 찼어요. 먼저 배송해 주세요.';
+ const reasoning=$('.reasoning');reasoning.hidden=false;if(tourContext.practice)reasoning.open=true;
+ $('#tutorial').hidden=!tourContext.practice;
+ $('#tutorial').textContent=tourContext.practice&&l.id===1?'가운데 수량을 보고 상자를 담으세요.':'';
+ $('#cargo-count').textContent=`${s.cargo.length} / 2 상자`;
+ $('#cargo').innerHTML=s.cargo.length?s.cargo.map(b=>`<div class="cargo-item">${sprite('lamp')}<div><strong>등불 ${b.quantity}개</strong><small>${l.orders[b.order].name}${b.packed?' · 튼튼한 포장':''}</small></div></div>`).join(''):'<p>상자를 담으면 여기서 보낼 수 있어요.</p>';
+ $('#shipping-actions').hidden=!playing||!s.cargo.length;
+ const gust=l.wind.includes(s.tick+1);
+ const risk=gust&&s.cargo.some(b=>!b.packed);
+ $('#fast').textContent=windy?`빠른 길 · ${s.tick+1}차례 도착${gust?(risk?' · 돌풍 주의':' · 포장으로 안전'):''}`:'배송하기 →';
+ $('#fast').dataset.risk=String(risk);
+ $('#safe').textContent=`안전한 길 · ${s.tick+2}차례 도착`;
+ $('#safe').hidden=!windy;
+ $('#weather-tools').hidden=!windy||!playing;
+ $('#weather').innerHTML=windy?Array.from({length:l.close},(_,i)=>`<span class="weather-cell ${l.wind.includes(i+1)?'wind':''} ${i+1<=s.tick?'past':''}">${i+1}차례 ${l.wind.includes(i+1)?'돌풍':'맑음'}</span>`).join(''):'';
+ $('#undo').disabled=!past.length;
+ cost();
 }
-function cost(){const n=Number($('#quantity').value);$('#cost').textContent=n>0?`예상 제작비 ${n+($('#packed').checked?2:0)}동전 · 이 표시는 정답 확인이 아니에요.`:'수량을 정하면 제작비를 볼 수 있어요.';}
-function perform(a){const before=structuredClone(s),r=act(l,s,a);data.actions.push({run,level:l.id,at:new Date().toISOString(),action:a,method:$('#method').value,before,ok:r.ok,message:r.message,after:r.state});if(r.ok){past.push(before);s=r.state;if(a.kind==='ship'&&s.done.includes(selected)){const next=l.orders.findIndex((_,n)=>!s.done.includes(n));if(next>=0){selected=next;$('#quantity').value='';$('#method').value='';}}}void effects.play(!r.ok?'error':s.status==='won'?'win':s.status==='lost'?'error':'success');save();render();$('#feedback').textContent=r.message;if(r.ok&&s.status!=='playing')finish();else $('#feedback').scrollIntoView({block:'nearest'});}
+function cost(){
+ const n=Number($('#quantity').value),packed=$('#packed').checked;
+ $('#cost').textContent=Number.isInteger(n)&&n>0?`제작비 ${n+(packed?2:0)}동전`:'등불 한 개에 1동전이에요.';
+}
+function perform(a){const before=structuredClone(s),r=act(l,s,a);data.actions.push({run,level:l.id,at:new Date().toISOString(),action:a,method:$('#method').value,before,ok:r.ok,message:r.message,after:r.state});if(r.ok){past.push(before);s=r.state;if(a.kind==='ship'&&s.done.includes(selected)){const next=l.orders.findIndex((_,n)=>!s.done.includes(n));if(next>=0){selected=next;$('#quantity').value='';$('#method').value='';}}}void effects.play(!r.ok?'error':s.status==='won'?'win':s.status==='lost'?'error':'success');save();render();$('#feedback').textContent=r.message;if(r.ok&&s.status!=='playing')finish();else if(!r.ok)$('#feedback').scrollIntoView({block:'nearest'});else if(a.kind==='make'&&l.orders.length===1)$('#fast').focus({preventScroll:true});}
 function finish(){if(tourContext.practice)return;if(s.status==='won'){const stars=1+Number(s.mistakes===0&&s.losses===0)+Number(hints===0&&undos===0);data.stars[l.id]=Math.max(stars,data.stars[l.id]||0);save();render();modal(`${sprite('badge')}<h2>장터에 불이 켜졌어요!</h2><div class="reward-stars">${'★'.repeat(stars)}</div><p>${s.tick}차례 · 남은 제작비 ${s.coins}동전</p><p>별: 모든 주문 +1 / 오배송·분실 없이 +1 / 도움·되돌리기 없이 +1.</p><button class="primary" id="next">${index<levels.length-1?'다음 장터 →':'첫 장터로 →'}</button><p><a href="assessment/" target="_blank" rel="noopener">새로운 자료로 학습 확인 ↗</a></p>`);$('#next').onclick=()=>load((index+1)%levels.length);}else{modal(`${sprite('wind')}<h2>약속 시간이 지났어요</h2><p>배송 순서와 포장을 바꿔 다시 계획해보세요. 기다리는 동안에도 약속 시간이 지나가요.</p><button id="recover" class="primary">한 행동 되돌리기</button><button id="retry">처음부터 재도전</button>`);$('#recover').onclick=()=>{$('#dialog').close();undo();};$('#retry').onclick=()=>load(index);}}
 function undo(){if(!past.length)return;s=past.pop();undos++;data.actions.push({run,level:l.id,at:new Date().toISOString(),action:{kind:'undo'},after:structuredClone(s)});save();render();$('#feedback').textContent='제작비·상자·시간을 되돌렸어요. 되돌리기 기록은 남아요.';}
 $('#craft').onsubmit=e=>{e.preventDefault();perform({kind:'make',order:selected,quantity:Number($('#quantity').value),packed:$('#packed').checked});};$('#quantity').oninput=cost;$('#packed').onchange=cost;$('#fast').onclick=()=>perform({kind:'ship',route:'fast'});$('#safe').onclick=()=>perform({kind:'ship',route:'safe'});$('#wait').onclick=()=>perform({kind:'wait'});$('#start').onclick=()=>load(0);$('#continue').onclick=()=>load(Math.max(0,Math.min(levels.length-1,Number(data.last)||0)));$('#restart').onclick=()=>load(index);$('#undo').onclick=undo;$('#close').onclick=()=>$('#dialog').close();
@@ -60,12 +96,13 @@ function sendFirstOrder(n){
  });
  resultBox.textContent=firstOrder===0?'배송 완료! 가운데 수 3이 중앙값이에요.':'배송 완료! 두 번 나온 2가 최빈값이에요.';
  firstNext.textContent=firstOrder===0?'다음 손님 →':'한 번 더';
+ firstNext.classList.toggle('primary',firstOrder===0);firstAdvanced.classList.toggle('primary',firstOrder!==0);
  firstNext.hidden=false;firstAdvanced.hidden=firstOrder===0;
  firstNext.focus({preventScroll:true});
 }
 function openFirstShop(replay=false){
  wasPlaying=!$('#game').hidden;replayingFirst=replay;firstOrder=0;
- $('#hero').hidden=$('#game').hidden=true;firstShop.hidden=false;firstBack.hidden=!replay;
+ $('#hero').hidden=$('#game').hidden=true;firstShop.hidden=false;firstBack.hidden=!replay;$('.head-menu').open=false;
  document.body.classList.add('first-orders');showFirstOrder(replay);
  if(replay)window.scrollTo(0,0);
 }

@@ -1,5 +1,12 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구름 시장 · 하늘빛 등불 상점</title><link rel="stylesheet" href="theme/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sound.css"><link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="painted-controls.css"><link rel="stylesheet" href="./vendor/katex/katex.min.css"><link rel="stylesheet" href="./math-display.css"><link rel="stylesheet" href="music.css"></head><body>
-<header><a href="https://mathgenie-iasa.vercel.app/" aria-label="Math Genie 홈으로" title="게임 모음으로 돌아가기">✦ Math Genie</a><span>중1 · 대푯값</span><button id="help">게임 방법</button><div class="sound-controls"><button id="sound" aria-pressed="false">소리 켜기</button><button id="sound-test" title="효과음을 켜고 시험 소리를 재생해요">소리 확인</button></div><button id="tutorial-replay" type="button">처음 안내</button></header><main>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>구름 시장 · 하늘빛 등불 상점</title><link rel="stylesheet" href="theme/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sound.css"><link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="./vendor/katex/katex.min.css"><link rel="stylesheet" href="./math-display.css"><link rel="stylesheet" href="music.css"></head><body>
+<header class="site-head">
+<a class="home-link" href="https://mathgenie-iasa.vercel.app/" aria-label="Math Genie 홈으로">← Math Genie</a>
+<span class="site-title">구름 시장</span>
+<details class="head-menu"><summary>메뉴</summary>
+<div class="menu-panel"><button id="help" type="button">게임 방법</button><button id="tutorial-replay" type="button">첫 두 주문 다시</button>
+<div class="sound-controls"><button id="sound" aria-pressed="false" type="button">효과음 켜기</button><button id="sound-test" type="button">효과음 확인</button></div>
+<a href="assessment/" target="_blank" rel="noopener">학습 확인 ↗</a></div></details>
+</header><main>
 <section id="first-orders" hidden aria-labelledby="first-request">
 <p id="first-order-number" class="first-progress"></p>
 <h1 id="first-request" tabindex="-1"></h1>
@@ -8,12 +15,53 @@
 <p id="first-result" role="status" aria-live="polite"></p>
 <div class="first-actions">
 <button id="first-next" class="primary" type="button" hidden></button>
-<button id="first-advanced" type="button" hidden>심화 장터 →</button>
+<button id="first-advanced" type="button" hidden>장터 계속하기 →</button>
 <button id="first-back" type="button" hidden>하던 장터로 돌아가기</button>
 </div>
 </section>
-<section id="hero" hidden><div><p class="eyebrow">자료를 읽고, 장터를 밝혀요</p><h1>구름 시장<span>하늘빛 등불 상점</span></h1><p>어떤 묶음을 만들까? 언제 함께 보낼까?<br>손님들의 기록으로 나만의 거래를 계획하세요.</p><button id="start" class="primary">처음 장터부터 →</button><button id="continue">기록 이어하기</button></div><img src="assets/merchant.png" alt="등불을 든 레서판다 상인 마루"></section>
-<section id="game" hidden><nav id="stages" aria-label="장터 선택"></nav><div class="chapter"><div><p id="chapter" class="eyebrow"></p><h2 id="title"></h2></div><span id="stars"></span></div><div class="hud"><strong id="coins"></strong><strong id="tick"></strong><strong id="done"></strong></div><div id="weather" aria-label="도착 차례별 돌풍 예보"></div><p class="objective">목표: 약속한 차례 안에 모든 주문을 배송하세요. 등불 1개 = 1동전. <b>제작은 한 차례, 빠른 길은 한 차례, 안전한 길은 두 차례.</b> 생각하는 동안 시간은 멈춰 있어요.</p>
-<div class="layout"><section class="shop"><div id="orders" aria-label="주문 선택"></div><article class="paper order"><p id="order-meta"></p><h2 id="order-name"></h2><p id="purpose"></p><p class="label">조사한 상자별 등불 개수 (개)</p><div id="data" class="data"></div></article><form id="craft" class="paper"><h2>상자 만들기</h2><p>자료와 주문 목적을 보고 묶음의 수량을 정하세요. 배송 전에는 정답을 알려주지 않아요.</p><p id="tutorial"></p><div class="fields"><label>사용한 대푯값<select id="method" required><option value="">선택하세요</option><option>평균</option><option>중앙값</option><option>최빈값</option></select></label><label>한 상자에 넣을 등불 개수<input id="quantity" type="number" min="1" max="30" step="1" inputmode="numeric" required placeholder="직접 정하기"></label></div><label class="check"><input type="checkbox" id="packed">튼튼한 포장 · 2동전 추가 / 돌풍에도 안전</label><button id="make" class="primary">만들어 수레에 싣기 · 한 차례</button><p id="cost"></p></form></section>
-<aside><section class="paper wagon"><h2>함께 보내는 수레 <span id="cargo-count"></span></h2><div id="cart-art"></div><div id="cargo"></div><p>최대 두 상자. 싣고 있는 상자를 <b>한 번에 모두</b> 보내요. 각 주문의 보상은 배송 후 받아요.</p><button id="fast" class="primary">빠른 길로 보내기 · 한 차례</button><button id="safe">안전한 길로 보내기 · 두 차례</button><button id="wait">한 차례 기다리기</button></section><section class="paper guide"><img src="assets/merchant.png" alt="상인 마루"><h2>마루의 거래 메모</h2><p id="tip"></p><button id="hint">수학 도움말</button></section></aside></div>
-<p id="feedback" role="status" aria-live="polite"></p><div class="tools"><button id="undo">한 행동 되돌리기</button><button id="restart">장터 다시 시작</button><a href="assessment/" target="_blank" rel="noopener">내가 이해한 수학 ↗</a></div></section><footer>표본 자료가 실제 미래 수요를 보장하지는 않아요. 이 게임에서는 주문 목적과 배송 약속을 명시한 가상 거래를 다룹니다.</footer></main><dialog id="dialog"><div id="dialog-content"></div><button id="close">돌아가기</button></dialog><script type="module" src="app.mjs"></script><p id="sound-status" class="sound-status" role="status" hidden></p><script type="module" src="./math-setup.mjs"></script><script type="module" src="music.mjs"></script></body></html>
+
+<section id="hero" hidden>
+<p class="eyebrow">중1 · 대푯값</p>
+<h1>구름 시장</h1>
+<p>손님이 원하는 등불을 골라 보내요.</p>
+<div class="hero-choices"><button id="start" class="primary" type="button">첫 장터 열기</button><button id="continue" type="button">하던 장터 이어하기</button></div>
+</section>
+<section id="game" hidden aria-labelledby="title">
+<div class="market-head">
+<div><p id="chapter" class="eyebrow"></p><h1 id="title" tabindex="-1"></h1></div>
+<details id="stage-picker"><summary>장터 선택</summary><nav id="stages" aria-label="장터 선택"></nav><p id="stars"></p></details>
+</div>
+<div class="market-status" aria-label="장터 진행 상황"><span id="done"></span><span id="coins"></span><span id="tick"></span></div>
+<div class="layout">
+<section class="shop" aria-label="주문과 상자">
+<div id="orders" aria-label="주문 선택"></div>
+<article class="order">
+<div class="order-top"><p class="eyebrow">손님 주문</p><p id="order-meta"></p></div>
+<h2 id="purpose"></h2>
+<p id="order-name"></p>
+<p class="records-label">지난 주문 · 등불 개수</p>
+<div id="data" class="data" aria-label="지난 주문 수량"></div>
+</article>
+<form id="craft">
+<div class="craft-row"><label for="quantity">등불 몇 개?</label><input id="quantity" type="number" min="1" max="30" step="1" inputmode="numeric" required placeholder="수량"></div>
+<label class="check" hidden><input type="checkbox" id="packed">튼튼한 포장 <span>돌풍에 안전 · 2동전</span></label>
+<button id="make" class="primary">상자 담기</button>
+<p id="cost"></p>
+<details class="reasoning" hidden><summary>내가 쓴 대푯값 기록 (선택)</summary><label for="method">대푯값</label><select id="method"><option value="">선택 안 함</option><option>평균</option><option>중앙값</option><option>최빈값</option></select></details>
+<p id="tutorial" class="legacy-guide" hidden></p>
+</form>
+<p id="order-state" hidden></p>
+</section>
+<section class="wagon" id="shipping" aria-labelledby="shipping-title">
+<div class="shipping-head"><h2 id="shipping-title">배송</h2><span id="cargo-count"></span></div>
+<div id="cargo"></div>
+<div id="shipping-actions" hidden><button id="fast" class="primary" type="button"></button><button id="safe" type="button" hidden></button></div>
+<div id="weather-tools" hidden><details><summary>돌풍 예보 보기</summary><div id="weather" aria-label="차례별 돌풍 예보"></div></details><button id="wait" type="button">한 차례 기다리기</button></div>
+</section>
+</div>
+<p id="feedback" role="status" aria-live="polite"></p>
+<div class="tools"><button id="hint" type="button">도움말</button><button id="undo" type="button">한 행동 되돌리기</button><button id="restart" type="button">이 판 다시</button></div>
+</section>
+</main>
+<dialog id="dialog"><div id="dialog-content"></div><button id="close" type="button">돌아가기</button></dialog>
+<script type="module" src="app.mjs"></script><p id="sound-status" class="sound-status" role="status" hidden></p><script type="module" src="./math-setup.mjs"></script><script type="module" src="music.mjs"></script></body></html>
