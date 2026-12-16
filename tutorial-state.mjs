@@ -23,7 +23,7 @@ export function createTutorialContext(id, options={}) {
   let tabRecord; try { tabRecord=history?.state?.mathAtelierTutorial?.[key]; } catch {}
   const seen=completed(read(persistent,key))||completed(read(session,key))||completed(tabRecord);
   // A shared/bookmarked ?tutorial=off must never suppress a first visit.
-  const practice=url.searchParams.get('tutorial')==='on'||!seen;
+  const practice=url.searchParams.get('tutorial')==='on'||(options.autoStart!==false&&!seen);
   return {
     practice,
     storage:practice?memoryStorage():persistent||memoryStorage(),

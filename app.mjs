@@ -1,6 +1,7 @@
 import {createTutorialContext,mountTutorial} from './tutorial.mjs';
-const tourContext=createTutorialContext('cloud-market');
+const tourContext=createTutorialContext('cloud-market',{autoStart:false});
 const gameStorage=tourContext.storage;
+import {introKey,orderHistory,featuredOrders,choices,checkFirstOrder,shouldOpenFirstOrders} from './first-orders.mjs';
 import {bindSoundControls} from './sound.mjs';
 const effects=bindSoundControls('cloud-market:effects:v1');
 import {levels,purposes} from './levels.mjs';import {act,createState} from './engine.mjs';const $=s=>document.querySelector(s),key='cloud-market-v1';let data={stars:{},last:0,actions:[]};try{const d=JSON.parse(gameStorage.getItem(key));if(d&&d.stars&&Array.isArray(d.actions))data={...data,...d};}catch{}
@@ -25,7 +26,77 @@ $('#craft').onsubmit=e=>{e.preventDefault();perform({kind:'make',order:selected,
 $('#hint').onclick=()=>{hints++;data.actions.push({run,level:l.id,at:new Date().toISOString(),action:{kind:'hint'}});save();modal('<h2>목적에 맞는 대푯값</h2><p>평균은 모두 더해 개수로 나눈 값이에요. 중앙값은 작은 값부터 정렬한 뒤 가운데 값이에요. 자료가 짝수 개라면 가운데 두 값의 평균을 구해요. 최빈값은 가장 많이 나온 값이며 둘 이상일 수도 있어요.</p><p>극단적인 값의 영향을 줄인 중심은 중앙값, 똑같이 나눌 수량은 평균, 가장 자주 찾는 묶음은 최빈값을 생각해요. 실제 자료에서는 목적과 맥락을 함께 설명해야 해요.</p>');};
 $('#help').onclick=()=>{if(!l.wind.length){modal('<h2>자료를 보고 만들고 보내요</h2><ol><li>주문을 읽고 알맞은 대푯값과 등불 개수를 정해요.</li><li>상자를 만들고, 수레로 보내요.</li><li>배송 보상으로 다음 주문을 만들어요. 모든 주문을 제때 보내면 성공!</li></ol><p>제작과 배송은 각각 한 차례예요. 부족한 돈은 작은 주문부터 보내 모을 수 있어요. 실패하면 한 행동 되돌리기로 다시 골라요.</p>');return;}modal('<h2>자료를 보고 거래를 계획해요</h2><ol><li>주문 목적과 조사 자료를 읽고 대푯값과 묶음 수량을 정하세요.</li><li>등불 한 개는 1동전. 제작은 한 차례이며 수레에는 상자 두 개까지 실어요.</li><li>빠른 길은 한 차례, 안전한 길은 두 차례. 싣고 있는 모든 상자를 함께 보내요.</li><li>빠른 길의 도착 차례가 돌풍이면 기본 포장 상자를 잃어요. 튼튼한 포장은 2동전 더 들지만 안전해요.</li><li>맞는 수량을 약속한 차례까지 보내면 보상을 받아 다음 제작에 쓸 수 있어요. 틀린 수량은 배송 후 반품되어 사라져요.</li></ol><p>모든 주문을 마치면 승리. 한 주문이라도 마감 차례까지 못 보내면 실패해요. 실제 시장의 미래 수요를 확정하는 통계 모델은 아니에요.</p>');};
 
-mountTutorial(tourContext,{title:'구름 시장',begin:()=>load(0),steps:[
+const firstShop=$('#first-orders'), firstChoices=$('#first-choices'), firstResult=$('#first-result'), firstNext=$('#first-next'), firstBack=$('#first-back');
+let firstOrder=0,delivered=false,replayingFirst=false,wasPlaying=false;
+function showRecords(values,marks=[]){
+ const list=$('#first-records');
+ list.replaceChildren(...values.map((n,i)=>{
+  const tile=document.createElement('li');tile.textContent=n;
+  if(marks[i]){tile.classList.add('is-answer');tile.setAttribute('aria-label',n+'개 · 주문에 맞는 값');}
+  return tile;
+ }));
+}
+function showFirstOrder(focus=false){
+ delivered=false;
+ $('#first-order-number').textContent='첫 거래 · '+(firstOrder+1)+' / '+featuredOrders.length;
+ $('#first-customer').textContent=featuredOrders[firstOrder].name;
+ $('#first-request').textContent=featuredOrders[firstOrder].request;
+ $('#first-record-label').textContent='최근 주문 기록 · 등불 개수';
+ showRecords(orderHistory);
+ firstResult.textContent='';delete firstResult.dataset.correct;
+ firstNext.hidden=true;
+ firstChoices.hidden=false;
+ firstChoices.replaceChildren(...choices.map(n=>{
+  const b=document.createElement('button');b.type='button';b.textContent=n+'개 보내기';b.onclick=()=>sendFirstOrder(n);return b;
+ }));
+ if(focus)$('#first-request').focus({preventScroll:true});
+}
+function sendFirstOrder(n){
+ if(delivered)return;
+ const result=checkFirstOrder(firstOrder,n);
+ if(!result)return;
+ firstResult.dataset.correct=String(result.correct);
+ if(!result.correct){
+  firstResult.textContent=n+'개가 돌아왔어요. '+featuredOrders[firstOrder].hint;
+  return;
+ }
+ delivered=true;
+ $('#first-record-label').textContent='작은 수부터 정리한 같은 기록 · 등불 개수';
+ showRecords(result.sorted,result.marks);
+ firstChoices.hidden=true;
+ const confirmation=document.createElement('span');
+ confirmation.textContent='배송 완료! '+(firstOrder===0?'가운데에 있는 3개가 중앙값이에요.':'두 번 나온 2개가 최빈값이에요. 같은 기록도 손님이 원하는 게 다르면 답이 달라요.');
+ firstResult.innerHTML=sprite('lamp');firstResult.append(confirmation);
+ firstNext.textContent=firstOrder===0?'다음 손님 →':replayingFirst?'하던 장터로 돌아가기 →':'본격 장터 열기 →';
+ firstNext.hidden=false;firstNext.focus({preventScroll:true});
+}
+function openFirstShop(replay=false){
+ wasPlaying=!$('#game').hidden;replayingFirst=replay;firstOrder=0;
+ $('#hero').hidden=$('#game').hidden=true;firstShop.hidden=false;firstBack.hidden=!replay;
+ document.body.classList.add('first-orders');showFirstOrder(replay);
+ if(replay)window.scrollTo(0,0);
+}
+function closeFirstShop(){
+ firstShop.hidden=true;document.body.classList.remove('first-orders');
+ if(replayingFirst){
+  $('#game').hidden=!wasPlaying;$('#hero').hidden=wasPlaying;
+  $('#tutorial-replay').focus({preventScroll:true});return;
+ }
+ try{gameStorage.setItem(introKey,'done');}catch{}
+ // Opening orders are practice, not campaign stars or assessment evidence.
+ load(1);
+}
+firstNext.onclick=()=>{if(!delivered)return;if(firstOrder===0){firstOrder=1;showFirstOrder(true);}else closeFirstShop();};
+firstBack.onclick=closeFirstShop;
+let seenFirst=false;
+try{seenFirst=gameStorage.getItem(introKey)==='done';}catch{}
+if(shouldOpenFirstOrders({practice:tourContext.practice,seen:seenFirst,last:data.last,stars:data.stars,actions:data.actions}))openFirstShop();
+else $('#hero').hidden=false;
+if(!tourContext.practice){
+ const replay=$('#tutorial-replay');replay.textContent='첫 두 주문 다시';replay.onclick=()=>openFirstShop(true);
+}
+
+if(tourContext.practice)mountTutorial(tourContext,{title:'구름 시장',begin:()=>load(0),steps:[
 {target:['#purpose','#data'],title:'손님이 원하는 묶음은?',body:'이번 주문은 자료의 가운데 수량을 원해요. 4, 2, 3을 작은 수부터 놓으면 2, 3, 4예요.'},
 {target:'#method',allow:'#method',title:'어떤 대푯값일까요?',body:'가운데 있는 값을 뜻하는 ‘중앙값’을 골라요. 다른 주문에서는 목적에 따라 평균이나 최빈값을 써요.',ready:()=>document.querySelector('#method').value==='중앙값'},
 {target:'#quantity',allow:'#quantity',title:'가운데 수를 입력해요',body:'2, 3, 4의 가운데는 3이에요. 한 상자에 넣을 개수에 3을 입력해요.',ready:()=>Number(document.querySelector('#quantity').value)===3},
